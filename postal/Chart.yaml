@@ -36,7 +36,7 @@ maintainers:
 dependencies:
   - name: mariadb
     repository: https://charts.bitnami.com/bitnami
-    version: 28.1.6
+    version: 28.1.10
     condition: mariadb.enabled
   - name: cert-manager
     repository: https://charts.jetstack.io
