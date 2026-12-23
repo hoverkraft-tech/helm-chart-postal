@@ -1,12 +1,9 @@
 ---
 name: "Pull Request - Semantic Lint"
 
-on: # yamllint disable-line rule:truthy
+"on":
   pull_request:
-    types:
-      - opened
-      - edited
-      - synchronize
+    types: [opened, reopened, edited, synchronize]
 
 permissions: {}
 
@@ -14,4 +11,4 @@ jobs:
   main:
     permissions:
       contents: read
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/semantic-pull-request.yml@f165c0ca3e88604611481e1408ace1e0e3a5ee47 # 4.3.1
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/semantic-pull-request.yml@5a2aa09e1eb17b18a932d2a88625e87e0c966f4b # 8.1.0
