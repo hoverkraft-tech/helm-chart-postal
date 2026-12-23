@@ -1,7 +1,7 @@
 ---
 name: Greetings
 
-on: # yamllint disable-line rule:truthy
+"on":
   issues:
     types: [opened]
   pull_request:
@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   greetings:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/greetings.yml@f165c0ca3e88604611481e1408ace1e0e3a5ee47 # 4.3.1
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/greetings.yml@5a2aa09e1eb17b18a932d2a88625e87e0c966f4b # 8.1.0
     permissions:
       contents: read
       issues: write

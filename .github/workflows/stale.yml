@@ -1,7 +1,7 @@
 ---
 name: Mark stale issues and pull requests
 
-on: # yamllint disable-line rule:truthy
+"on":
   schedule:
     - cron: "30 1 * * *"
 
@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   main:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/stale.yml@f165c0ca3e88604611481e1408ace1e0e3a5ee47 # 4.3.1
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/stale.yml@5a2aa09e1eb17b18a932d2a88625e87e0c966f4b # 8.1.0
     permissions:
       issues: write
       pull-requests: write

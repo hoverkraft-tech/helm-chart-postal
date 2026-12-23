@@ -1,7 +1,8 @@
 ---
 name: Pull request - Continuous Integration
 
-on: # yamllint disable-line rule:truthy
+"on":
+  merge_group:
   pull_request:
     branches: [main]
 
@@ -17,8 +18,9 @@ jobs:
     uses: $/.github/workflows/__shared-ci.yml
     permissions:
       actions: read
+      code-quality: write
       contents: read
-      issues: write
+      id-token: write
       packages: read
       pull-requests: write
       security-events: write

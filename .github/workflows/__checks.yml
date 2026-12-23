@@ -1,0 +1,52 @@
+---
+name: Internal - CI checks
+
+"on":
+  workflow_call:
+    inputs:
+      upload-artifact:
+        description: Preserve the validated chart for publication
+        type: boolean
+        default: false
+    outputs:
+      job-results:
+        description: Results of all CI checks
+        value: ${{ toJSON(jobs) }}
+      artifact-id:
+        description: Immutable artifact ID of the validated chart
+        value: ${{ jobs.tests-charts.outputs.artifact-id }}
+      archive-name:
+        description: Validated chart archive basename
+        value: ${{ jobs.tests-charts.outputs.archive-name }}
+      checksum:
+        description: SHA-256 of the validated chart archive
+        value: ${{ jobs.tests-charts.outputs.checksum }}
+
+permissions: {}
+
+jobs:
+  lint:
+    name: Repository quality
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@5a2aa09e1eb17b18a932d2a88625e87e0c966f4b # 8.1.0
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+      statuses: write
+
+  tests-charts:
+    name: Tests - Charts
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/helm-chart-ci.yml@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
+    permissions:
+      contents: read
+      packages: read
+    with:
+      path: postal
+      name: helm-chart-postal
+      upload-artifact: ${{ inputs.upload-artifact }}
+      helm-repositories: |
+        bitnami https://charts.bitnami.com/bitnami
+        jetstack https://charts.jetstack.io
+      helm-set: |
+        cert-manager.enabled=true

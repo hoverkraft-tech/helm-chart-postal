@@ -1,7 +1,7 @@
 ---
 name: Main - Continuous Integration
 
-on: # yamllint disable-line rule:truthy
+"on":
   push:
     branches:
       - main
@@ -18,8 +18,9 @@ jobs:
     uses: $/.github/workflows/__shared-ci.yml
     permissions:
       actions: read
+      code-quality: write
       contents: read
-      issues: write
+      id-token: write
       packages: read
       pull-requests: write
       security-events: write
@@ -35,7 +36,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: hoverkraft-tech/ci-github-container/actions/helm/generate-docs@b055d6ce0f3a5e223615ad494d88d92e17af11e5 # 4.2.0
+      - uses: hoverkraft-tech/ci-github-container/actions/helm/generate-docs@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
         with:
           working-directory: ./postal
           values-file: values.yaml

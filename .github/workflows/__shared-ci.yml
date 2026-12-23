@@ -1,7 +1,7 @@
 ---
-name: Shared - Continuous Integration for common tasks
+name: Internal - Common Continuous Integration tasks
 
-on: # yamllint disable-line rule:truthy
+"on":
   workflow_call:
     inputs:
       upload-artifact:
@@ -9,42 +9,54 @@ on: # yamllint disable-line rule:truthy
         type: boolean
         default: false
     outputs:
+      job-results:
+        description: Results of all CI checks
+        value: ${{ jobs.checks.outputs.job-results }}
       artifact-id:
         description: Immutable artifact ID of the validated chart
-        value: ${{ jobs.tests-charts.outputs.artifact-id }}
+        value: ${{ jobs.checks.outputs.artifact-id }}
       archive-name:
         description: Validated chart archive basename
-        value: ${{ jobs.tests-charts.outputs.archive-name }}
+        value: ${{ jobs.checks.outputs.archive-name }}
       checksum:
         description: SHA-256 of the validated chart archive
-        value: ${{ jobs.tests-charts.outputs.checksum }}
+        value: ${{ jobs.checks.outputs.checksum }}
 
 permissions: {}
 
 jobs:
-  linter:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@f165c0ca3e88604611481e1408ace1e0e3a5ee47 # 4.3.1
+  checks:
+    uses: $/.github/workflows/__checks.yml
     permissions:
       actions: read
       contents: read
-      issues: write
       packages: read
-      pull-requests: write
       security-events: write
       statuses: write
-
-  tests-charts:
-    name: Tests - Charts
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/helm-chart-ci.yml@b055d6ce0f3a5e223615ad494d88d92e17af11e5 # 4.2.0
-    permissions:
-      contents: read
-      packages: read
     with:
-      path: postal
-      name: helm-chart-postal
       upload-artifact: ${{ inputs.upload-artifact }}
-      helm-repositories: |
-        bitnami https://charts.bitnami.com/bitnami
-        jetstack https://charts.jetstack.io
-      helm-set: |
-        cert-manager.enabled=true
+
+  reports:
+    if: always()
+    needs: checks
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@5a2aa09e1eb17b18a932d2a88625e87e0c966f4b # 8.1.0
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      code-quality: write
+      id-token: write
+      security-events: write
+    with:
+      job-results: ${{ needs.checks.outputs.job-results || toJSON(needs) }}
+
+  complete:
+    name: CI complete
+    if: always()
+    needs:
+      - checks
+      - reports
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@5a2aa09e1eb17b18a932d2a88625e87e0c966f4b # 8.1.0
+    permissions: {}
+    with:
+      job-results: ${{ toJSON(needs) }}
