@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   prepare:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/prepare-chart-release.yml@b055d6ce0f3a5e223615ad494d88d92e17af11e5 # 4.2.0
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/prepare-chart-release.yml@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
     permissions:
       actions: write
       contents: write
@@ -61,14 +61,14 @@ jobs:
     steps:
       - name: Publish and sign validated archive
         id: publish
-        uses: hoverkraft-tech/ci-github-container/actions/helm/release-chart@b055d6ce0f3a5e223615ad494d88d92e17af11e5 # 4.2.0
+        uses: hoverkraft-tech/ci-github-container/actions/helm/release-chart@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
         with:
           artifact-id: ${{ needs.validate.outputs.artifact-id }}
           archive-name: ${{ needs.validate.outputs.archive-name }}
           checksum: ${{ needs.validate.outputs.checksum }}
           oci-repository: ${{ github.repository }}/charts/postal
 
-      - uses: hoverkraft-tech/ci-github-publish/actions/release/create@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+      - uses: hoverkraft-tech/ci-github-publish/actions/release/create@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
         with:
           tag: ${{ needs.prepare.outputs.tag }}
           target-ref: ${{ github.sha }}
